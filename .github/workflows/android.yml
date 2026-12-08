@@ -45,7 +45,7 @@ jobs:
         run: |
           set -o pipefail
           if ! bash ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee gradle_test.log; then
-            grep -E "e: |FAILURE:|Execution failed|What went wrong:|> " gradle_test.log | head -n 15 | while IFS= read -r line; do echo "::error::$line"; done
+            (grep -E "^e: |error:|AAPT|Caused by:" gradle_test.log; grep -A 12 "FAILURE:" gradle_test.log) | head -n 15 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
       - name: Build APK and unsigned AAB
