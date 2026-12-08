@@ -51,7 +51,7 @@ import java.util.Locale
     if (exitConfirm) AlertDialog(onDismissRequest = { exitConfirm = false }, title = { Text("Завершить тренировку?") }, text = { Text("Незавершённый комплекс не будет отмечен выполненным. При боли или ухудшении самочувствия остановись.") }, confirmButton = { TextButton(onClick = onBack) { Text("Завершить") } }, dismissButton = { TextButton(onClick = { exitConfirm = false }) { Text("Остаться") } })
     androidx.activity.compose.BackHandler(enabled = started && !done) { running = false; exitConfirm = true }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        BackHeader(program.title) { if (started && !done) { running = false; exitConfirm = true } else onBack() }
+        BackHeader(program.title, onBack = { if (started && !done) { running = false; exitConfirm = true } else onBack() })
         when {
             done -> {
                 SurfaceCard(Modifier.fillMaxWidth()) {
