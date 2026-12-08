@@ -194,7 +194,7 @@ private fun AppContent(
                     completions = completions,
                     reminders = reminders,
                     onStart = { navigateSmart("program/desk") },
-                    onNavigate = ::navigateSmart,
+                    onNavigate = { navigateSmart(it) },
                     onGoal = vm::completeGoal,
                     onUndoGoal = vm::undoGoal,
                     requestNotifications = requestNotifications
@@ -231,7 +231,7 @@ private fun AppContent(
                     onOpenExercise = { navigateSmart("exercise/$it") },
                     onOpenProgram = { navigateSmart("program/$it") },
                     onFavorite = vm::toggleFavorite,
-                    onNavigate = ::navigateSmart
+                    onNavigate = { navigateSmart(it) }
                 )
             }
             composable("atlas") {
@@ -279,7 +279,7 @@ private fun AppContent(
                 ProfileScreen(
                     prefs = prefs,
                     reminders = reminders,
-                    onNavigate = ::navigateSmart,
+                    onNavigate = { navigateSmart(it) },
                     setName = vm::setName,
                     setTheme = vm::setTheme,
                     setReduceMotion = vm::setReduceMotion
