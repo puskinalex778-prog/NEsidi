@@ -30,6 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ru.zdorovayaposadka.R
 import ru.zdorovayaposadka.data.Preferences
 import ru.zdorovayaposadka.data.Reminder
 
@@ -240,14 +241,14 @@ private fun GroupedRow(
     }
 }
 
-private data class Massage(val part: String, val title: String, val time: String, val steps: String, val safety: String)
+private data class Massage(val part: String, val title: String, val time: String, val art: Int, val steps: String, val safety: String)
 
 private val massages = listOf(
-    Massage("Шея", "Лёгкое поглаживание боковой поверхности", "2 минуты", "Сядьте удобно. Подушечками пальцев мягко поглаживайте мышцы сбоку шеи сверху вниз. Не давите на переднюю поверхность шеи и позвоночник. Повторите с другой стороны.", "Не выполняйте при травме, воспалении, необычной боли или головокружении."),
-    Massage("Плечи", "Мягкое разминание надплечий", "2–3 минуты", "Ладонью мягко погладьте область между шеей и плечом. Можно сделать несколько лёгких круговых движений без сильного давления.", "Избегайте области повреждений кожи и болезненных участков."),
-    Massage("Спина", "Поглаживание верхней части спины", "2 минуты", "Положите ладонь на доступную часть верхней спины и мягко проведите по мышцам. Не нажимайте на позвонки.", "При выраженной боли или онемении обратитесь к врачу."),
-    Massage("Поясница", "Тёплые ладони на пояснице", "1–2 минуты", "Положите ладони по бокам от позвоночника на поясницу. Мягко поглаживайте область без интенсивного давления.", "Не используйте при острой боли, травме, воспалении или высокой температуре."),
-    Massage("Кисти", "Мягкое поглаживание ладоней", "2 минуты", "Погладьте одну ладонь большим пальцем другой руки, затем мягко разотрите пальцы от основания к кончикам. Повторите с другой рукой.", "Не выполняйте при свежей травме, отёке или воспалении.")
+    Massage("Шея", "Лёгкое поглаживание боковой поверхности", "2 минуты", R.drawable.massage_neck, "Сядьте удобно. Подушечками пальцев мягко поглаживайте мышцы сбоку шеи сверху вниз. Не давите на переднюю поверхность шеи и позвоночник. Повторите с другой стороны.", "Не выполняйте при травме, воспалении, необычной боли или головокружении."),
+    Massage("Плечи", "Мягкое разминание надплечий", "2–3 минуты", R.drawable.massage_shoulders, "Ладонью мягко погладьте область между шеей и плечом. Можно сделать несколько лёгких круговых движений без сильного давления.", "Избегайте области повреждений кожи и болезненных участков."),
+    Massage("Спина", "Поглаживание верхней части спины", "2 минуты", R.drawable.massage_lower_back, "Положите ладонь на доступную часть верхней спины и мягко проведите по мышцам. Не нажимайте на позвонки.", "При выраженной боли или онемении обратитесь к врачу."),
+    Massage("Поясница", "Тёплые ладони на пояснице", "1–2 минуты", R.drawable.massage_lower_back, "Положите ладони по бокам от позвоночника на поясницу. Мягко поглаживайте область без интенсивного давления.", "Не используйте при острой боли, травме, воспалении или высокой температуре."),
+    Massage("Кисти", "Мягкое поглаживание ладоней", "2 минуты", R.drawable.massage_hands, "Погладьте одну ладонь большим пальцем другой руки, затем мягко разотрите пальцы от основания к кончикам. Повторите с другой рукой.", "Не выполняйте при свежей травме, отёке или воспалении.")
 )
 
 @Composable
@@ -269,14 +270,15 @@ fun MassageScreen(onBack: () -> Unit) {
         items(massages) { item ->
             SurfaceCard(Modifier.fillMaxWidth(), onClick = { chosen = if (chosen == item) null else item }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Outlined.Spa, null, tint = MaterialTheme.colorScheme.primary)
-                    }
+                    Image(
+                        painter = painterResource(item.art),
+                        contentDescription = item.title,
+                        modifier = Modifier
+                            .size(58.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White),
+                        contentScale = ContentScale.Fit
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(item.part, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
@@ -288,6 +290,17 @@ fun MassageScreen(onBack: () -> Unit) {
                 if (chosen == item) {
                     Spacer(Modifier.height(12.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    Spacer(Modifier.height(12.dp))
+                    Image(
+                        painter = painterResource(item.art),
+                        contentDescription = item.title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color.White),
+                        contentScale = ContentScale.Fit
+                    )
                     Spacer(Modifier.height(12.dp))
                     Text("Как выполнять", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
