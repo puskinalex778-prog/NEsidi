@@ -26,6 +26,7 @@ class HealthyViewModel(app: Application) : AndroidViewModel(app) {
     fun setName(value: String) = scope.launch { repo.setName(value) }
     fun setTheme(value: String) = scope.launch { repo.setTheme(value) }
     fun setReduceMotion(value: Boolean) = scope.launch { repo.setReduceMotion(value) }
+    fun setVoiceEnabled(value: Boolean) = scope.launch { repo.setVoiceEnabled(value) }
     fun completeOnboarding() = scope.launch { repo.completeOnboarding() }
     fun acceptNotice() = scope.launch { repo.acceptNotice() }
     fun setQuietMode(value: Boolean) = scope.launch { repo.setQuietMode(value); ru.zdorovayaposadka.session.SessionController.setMuted(getApplication(), value); ReminderScheduler.sync(getApplication(), reminders.value, value) }

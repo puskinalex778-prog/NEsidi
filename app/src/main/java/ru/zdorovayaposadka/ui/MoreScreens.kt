@@ -41,7 +41,8 @@ fun ProfileScreen(
     onNavigate: (String) -> Unit,
     setName: (String) -> Unit,
     setTheme: (String) -> Unit,
-    setReduceMotion: (Boolean) -> Unit
+    setReduceMotion: (Boolean) -> Unit,
+    setVoiceEnabled: (Boolean) -> Unit = {}
 ) {
     var showNameDialog by remember { mutableStateOf(false) }
     val activeReminders = reminders.count { it.enabled }
@@ -141,6 +142,16 @@ fun ProfileScreen(
                     onSelect = { setTheme(themeOptions[it].first) }
                 )
                 Spacer(Modifier.height(14.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Голосовой помощник Алины", style = MaterialTheme.typography.titleMedium)
+                        Text("Озвучка знакомства, упражнений и команд в наушниках", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Switch(checked = prefs.voiceEnabled, onCheckedChange = setVoiceEnabled)
+                }
+                Spacer(Modifier.height(10.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

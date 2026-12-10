@@ -9,17 +9,18 @@ import ru.zdorovayaposadka.widget.refreshWidgets
 
 private val Context.userDataStore by preferencesDataStore("preferences")
 
-data class Preferences(val name: String = "", val theme: String = "system", val reduceMotion: Boolean = false, val noticeAccepted: Boolean = false, val quietMode: Boolean = false, val onboardingComplete: Boolean = false, val loaded: Boolean = false)
+data class Preferences(val name: String = "", val theme: String = "system", val reduceMotion: Boolean = false, val voiceEnabled: Boolean = true, val noticeAccepted: Boolean = false, val quietMode: Boolean = false, val onboardingComplete: Boolean = false, val loaded: Boolean = false)
 
 class HealthyRepository(private val context: Context, val dao: HealthyDao) {
     private val onboardingKey = booleanPreferencesKey("alina_onboarding_v1")
     private val nameKey = stringPreferencesKey("name")
     private val themeKey = stringPreferencesKey("theme")
     private val motionKey = booleanPreferencesKey("reduce_motion")
+    private val voiceKey = booleanPreferencesKey("voice_enabled")
     private val noticeKey = booleanPreferencesKey("notice_accepted")
     private val quietKey = booleanPreferencesKey("quiet_mode")
     val preferences: Flow<Preferences> = context.userDataStore.data.map { p ->
-        Preferences(p[nameKey] ?: "", p[themeKey] ?: "system", p[motionKey] ?: false, p[noticeKey] ?: false, p[quietKey] ?: false, p[onboardingKey] ?: false, true)
+        Preferences(p[nameKey] ?: "", p[themeKey] ?: "system", p[motionKey] ?: false, p[voiceKey] ?: true, p[noticeKey] ?: false, p[quietKey] ?: false, p[onboardingKey] ?: false, true)
     }
     val exercises = dao.exercises()
     val programs = dao.programs()
@@ -47,6 +48,7 @@ class HealthyRepository(private val context: Context, val dao: HealthyDao) {
     suspend fun setName(value: String) = context.userDataStore.edit { it[nameKey] = value.trim() }
     suspend fun setTheme(value: String) = context.userDataStore.edit { it[themeKey] = value }
     suspend fun setReduceMotion(value: Boolean) = context.userDataStore.edit { it[motionKey] = value }
+    suspend fun setVoiceEnabled(value: Boolean) = context.userDataStore.edit { it[voiceKey] = value }
     suspend fun acceptNotice() = context.userDataStore.edit { it[noticeKey] = true }
     suspend fun setQuietMode(value: Boolean) = context.userDataStore.edit { it[quietKey] = value }
     suspend fun setGoalTarget(goal: DailyGoal, target: Int) = dao.updateGoal(goal.copy(targetValue = target.coerceIn(1, 20)))

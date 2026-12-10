@@ -119,7 +119,8 @@ fun HomeScreen(
                 requestNotifications = requestNotifications,
                 onSettings = { onNavigate("session") },
                 onExercises = { onNavigate("exercises") },
-                compact = true
+                compact = true,
+                voiceEnabled = prefs.voiceEnabled
             )
         }
 

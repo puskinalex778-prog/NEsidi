@@ -24,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
+import ru.zdorovayaposadka.R
 import ru.zdorovayaposadka.session.SessionController
 import ru.zdorovayaposadka.session.SessionState
 import ru.zdorovayaposadka.widget.*
@@ -65,9 +66,21 @@ import java.util.Locale
     return state to remaining
 }
 
-@Composable fun WorkSessionCard(requestNotifications: () -> Unit, onSettings: () -> Unit, onExercises: () -> Unit, compact: Boolean = false) {
+@Composable fun WorkSessionCard(requestNotifications: () -> Unit, onSettings: () -> Unit, onExercises: () -> Unit, compact: Boolean = false, voiceEnabled: Boolean = true) {
     val context = LocalContext.current
     val (state, remaining) = sessionSnapshot()
+    var lastPhase by remember { mutableStateOf(state.phase) }
+    LaunchedEffect(state.phase, voiceEnabled) {
+        if (voiceEnabled && lastPhase != state.phase) {
+            when {
+                lastPhase == SessionState.WORK && state.phase == SessionState.DUE ->
+                    VoiceCoach.play(context, R.raw.voice_break_due, interrupt = true)
+                lastPhase == SessionState.REST && state.phase == SessionState.READY ->
+                    VoiceCoach.play(context, R.raw.voice_break_done, interrupt = true)
+            }
+        }
+        lastPhase = state.phase
+    }
     val title = when (state.phase) {
         SessionState.WORK -> "Работаем. Не забываем о себе"
         SessionState.DUE -> "Пора сделать перерыв"
@@ -104,7 +117,13 @@ import java.util.Locale
             SessionState.WORK, SessionState.DUE -> "Начать перерыв"
             SessionState.REST, SessionState.READY -> "Я снова работаю"
             else -> "Я сажусь работать"
-        }, Modifier.fillMaxWidth()) { requestNotifications(); SessionController.act(context, action) }
+        }, Modifier.fillMaxWidth()) {
+            requestNotifications()
+            SessionController.act(context, action)
+            if (voiceEnabled && (action == SessionState.START || action == SessionState.RESUME)) {
+                VoiceCoach.play(context, R.raw.voice_work_start, interrupt = true)
+            }
+        }
         if (state.phase != SessionState.IDLE) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = onExercises) { Text("К упражнениям") }
@@ -120,7 +139,7 @@ import java.util.Locale
     }
 }
 
-@Composable fun WorkSessionScreen(onBack: () -> Unit, onExercises: () -> Unit, requestNotifications: () -> Unit) {
+@Composable fun WorkSessionScreen(onBack: () -> Unit, onExercises: () -> Unit, requestNotifications: () -> Unit, voiceEnabled: Boolean = true) {
     val context = LocalContext.current
     val (state, _) = sessionSnapshot()
     var message by remember { mutableStateOf("") }
@@ -134,7 +153,7 @@ import java.util.Locale
     }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { BackHeader("Рабочий ритм", onBack); Text("Меньше неподвижности. Больше заботы о себе.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        item { WorkSessionCard(requestNotifications, onSettings = {}, onExercises = onExercises) }
+        item { WorkSessionCard(requestNotifications, onSettings = {}, onExercises = onExercises, voiceEnabled = voiceEnabled) }
         item { SurfaceCard(Modifier.fillMaxWidth()) {
             Text("Продолжительность", style = MaterialTheme.typography.titleLarge)
             Text("Новые значения применятся к следующему отсчёту.", color = MaterialTheme.colorScheme.onSurfaceVariant)

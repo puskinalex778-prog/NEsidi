@@ -16,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
@@ -26,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -87,11 +90,27 @@ private val welcomeSteps = listOf(
 
 /** First-run gate appears before the normal graph; completion is persisted in DataStore. */
 @Composable
-fun AlinaOnboardingScreen(onFinish: () -> Unit) {
+fun AlinaOnboardingScreen(
+    voiceEnabled: Boolean = true,
+    onToggleVoice: (Boolean) -> Unit = {},
+    onFinish: () -> Unit
+) {
+    val context = LocalContext.current
     val pagerState = rememberPagerState(pageCount = { welcomeSteps.size })
     val scope = rememberCoroutineScope()
     var accepted by rememberSaveable { mutableStateOf(false) }
     val isLast = pagerState.currentPage == welcomeSteps.lastIndex
+
+    LaunchedEffect(pagerState.currentPage, voiceEnabled) {
+        if (voiceEnabled) {
+            VoiceCoach.play(context, VoiceCoach.onboardingStep(pagerState.currentPage), interrupt = true)
+        } else {
+            VoiceCoach.stop()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { VoiceCoach.stop() }
+    }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -100,7 +119,7 @@ fun AlinaOnboardingScreen(onFinish: () -> Unit) {
                 .safeDrawingPadding()
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // Top bar with logo, step counter, and quick skip to confirmation
+            // Top bar with logo, step counter, voice toggle, and quick skip to confirmation
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -113,6 +132,13 @@ fun AlinaOnboardingScreen(onFinish: () -> Unit) {
                         "Шаг ${pagerState.currentPage + 1} из ${welcomeSteps.size}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = { onToggleVoice(!voiceEnabled) }) {
+                    Icon(
+                        if (voiceEnabled) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
+                        contentDescription = if (voiceEnabled) "Выключить озвучку" else "Включить озвучку",
+                        tint = if (voiceEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (!isLast) {

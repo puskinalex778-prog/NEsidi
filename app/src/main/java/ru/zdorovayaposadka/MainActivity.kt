@@ -124,7 +124,11 @@ private fun AppContent(
         return
     }
     if (!prefs.onboardingComplete) {
-        AlinaOnboardingScreen(onFinish = { vm.completeOnboarding() })
+        AlinaOnboardingScreen(
+            voiceEnabled = prefs.voiceEnabled,
+            onToggleVoice = vm::setVoiceEnabled,
+            onFinish = { vm.completeOnboarding() }
+        )
         return
     }
     LaunchedEffect(pendingRoute) {
@@ -204,7 +208,8 @@ private fun AppContent(
                 WorkSessionScreen(
                     onBack = { nav.popBackStack() },
                     onExercises = { navigateSmart("exercises") },
-                    requestNotifications = requestNotifications
+                    requestNotifications = requestNotifications,
+                    voiceEnabled = prefs.voiceEnabled
                 )
             }
             composable("category/{name}", arguments = listOf(navArgument("name") { type = NavType.StringType })) { entry ->
@@ -263,7 +268,11 @@ private fun AppContent(
                 }
             }
             composable("onboarding") {
-                AlinaOnboardingScreen(onFinish = { nav.popBackStack() })
+                AlinaOnboardingScreen(
+                    voiceEnabled = prefs.voiceEnabled,
+                    onToggleVoice = vm::setVoiceEnabled,
+                    onFinish = { nav.popBackStack() }
+                )
             }
             composable("progress") {
                 ProgressScreen(
@@ -282,7 +291,8 @@ private fun AppContent(
                     onNavigate = { navigateSmart(it) },
                     setName = vm::setName,
                     setTheme = vm::setTheme,
-                    setReduceMotion = vm::setReduceMotion
+                    setReduceMotion = vm::setReduceMotion,
+                    setVoiceEnabled = vm::setVoiceEnabled
                 )
             }
             composable("goals") {
@@ -309,6 +319,8 @@ private fun AppContent(
                         program = program,
                         exercises = exercises,
                         links = links,
+                        voiceEnabled = prefs.voiceEnabled,
+                        onToggleVoice = vm::setVoiceEnabled,
                         onBack = { nav.popBackStack() },
                         onExercise = { navigateSmart("exercise/$it") },
                         onComplete = vm::completeProgram
@@ -332,6 +344,8 @@ private fun AppContent(
                 if (exercise != null) {
                     TimerScreen(
                         exercise = exercise,
+                        voiceEnabled = prefs.voiceEnabled,
+                        onToggleVoice = vm::setVoiceEnabled,
                         onBack = { nav.popBackStack() },
                         onComplete = {
                             vm.completeExercise(exercise)
