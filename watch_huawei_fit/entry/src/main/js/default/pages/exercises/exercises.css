@@ -1,0 +1,105 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 480px;
+    height: 408px;
+    background-color: #091412;
+    padding-top: 22px;
+    padding-bottom: 24px;
+    padding-left: 26px;
+    padding-right: 26px;
+}
+
+.top-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 428px;
+    height: 46px;
+}
+
+.btn-back {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 130px;
+    height: 44px;
+    background-color: #182b27;
+    border-radius: 22px;
+}
+
+.btn-back-text {
+    font-size: 22px;
+    color: #cde0da;
+}
+
+.counter {
+    font-size: 22px;
+    color: #14b8a6;
+}
+
+.title {
+    font-size: 30px;
+    color: #e6f5ec;
+    font-weight: bold;
+    text-align: center;
+    width: 428px;
+}
+
+.desc {
+    font-size: 22px;
+    color: #8fb3a8;
+    text-align: center;
+    width: 428px;
+}
+
+.timer {
+    font-size: 70px;
+    color: #6cdac0;
+    font-weight: bold;
+    text-align: center;
+    width: 428px;
+}
+
+.controls {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 428px;
+    height: 68px;
+}
+
+.btn-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 76px;
+    height: 64px;
+    background-color: #182b27;
+    border-radius: 32px;
+}
+
+.btn-arrow-text {
+    font-size: 34px;
+    color: #cde0da;
+}
+
+.btn-go {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 248px;
+    height: 64px;
+    background-color: #0d9488;
+    border-radius: 32px;
+}
+
+.btn-go-text {
+    font-size: 26px;
+    color: #ffffff;
+    font-weight: bold;
+}

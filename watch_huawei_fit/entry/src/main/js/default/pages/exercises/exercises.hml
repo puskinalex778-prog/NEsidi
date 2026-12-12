@@ -1,0 +1,24 @@
+<div class="container">
+    <div class="top-row">
+        <div class="btn-back" onclick="onBack">
+            <text class="btn-back-text">‹ Назад</text>
+        </div>
+        <text class="counter">{{stepText}}</text>
+    </div>
+
+    <text class="title">{{currentTitle}}</text>
+    <text class="desc">{{currentHint}}</text>
+    <text class="timer">{{timeText}}</text>
+
+    <div class="controls">
+        <div class="btn-arrow" onclick="onPrev">
+            <text class="btn-arrow-text">‹</text>
+        </div>
+        <div class="btn-go" onclick="onToggle">
+            <text class="btn-go-text">{{actionLabel}}</text>
+        </div>
+        <div class="btn-arrow" onclick="onNext">
+            <text class="btn-arrow-text">›</text>
+        </div>
+    </div>
+</div>

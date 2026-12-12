@@ -1,0 +1,52 @@
+{
+  "app": {
+    "bundleName": "ru.zdorovayaposadka.watch",
+    "vendor": "zdorovayaposadka",
+    "version": {
+      "code": 1000000,
+      "name": "1.0.0"
+    },
+    "apiVersion": {
+      "compatible": 5,
+      "target": 6,
+      "releaseType": "Release"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "package": "ru.zdorovayaposadka.watch",
+    "name": ".MyApplication",
+    "mainAbility": "MainAbility",
+    "deviceType": [
+      "liteWearable"
+    ],
+    "distro": {
+      "deliveryWithInstall": true,
+      "moduleName": "entry",
+      "moduleType": "entry",
+      "installationFree": false
+    },
+    "abilities": [
+      {
+        "name": "MainAbility",
+        "icon": "$media:icon",
+        "label": "$string:app_name",
+        "type": "page",
+        "launchType": "standard"
+      }
+    ],
+    "js": [
+      {
+        "pages": [
+          "pages/index/index",
+          "pages/exercises/exercises"
+        ],
+        "name": "default",
+        "window": {
+          "designWidth": 480,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}

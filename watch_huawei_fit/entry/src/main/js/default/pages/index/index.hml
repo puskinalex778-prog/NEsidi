@@ -1,0 +1,23 @@
+<div class="container">
+    <div class="top-row">
+        <text class="brand">НЕ СИДИ</text>
+        <text class="badge">Паузы: {{breaksToday}}</text>
+    </div>
+
+    <text class="status">{{statusTitle}}</text>
+    <text class="timer">{{timeText}}</text>
+    <text class="hint">{{hintText}}</text>
+
+    <div class="btn-primary" onclick="onPrimary">
+        <text class="btn-primary-text">{{primaryLabel}}</text>
+    </div>
+
+    <div class="bottom-row">
+        <div class="btn-secondary" onclick="onSecondary">
+            <text class="btn-secondary-text">{{secondaryLabel}}</text>
+        </div>
+        <div class="btn-accent" onclick="onOpenExercises">
+            <text class="btn-accent-text">Разминка</text>
+        </div>
+    </div>
+</div>
