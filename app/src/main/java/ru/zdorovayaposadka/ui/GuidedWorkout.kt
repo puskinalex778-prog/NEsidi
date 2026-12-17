@@ -20,7 +20,7 @@ import ru.zdorovayaposadka.R
 import ru.zdorovayaposadka.data.*
 import java.util.Locale
 
-/** Exercise -> short recovery -> next exercise; only whole-workout controls. */
+/** Explain/show first -> countdown -> 15s recovery with Ready button -> next exercise. */
 @Composable
 fun GuidedProgramScreen(
     program: Program,
@@ -40,6 +40,7 @@ fun GuidedProgramScreen(
     }
     var started by rememberSaveable(program.id) { mutableStateOf(false) }
     var index by rememberSaveable(program.id) { mutableIntStateOf(0) }
+    var preparing by rememberSaveable(program.id) { mutableStateOf(false) }
     var resting by rememberSaveable(program.id) { mutableStateOf(false) }
     var remainingMs by rememberSaveable(program.id) { mutableLongStateOf(0L) }
     var running by rememberSaveable(program.id) { mutableStateOf(false) }
@@ -56,8 +57,25 @@ fun GuidedProgramScreen(
     val next = sequence.getOrNull(index + 1)
     val exerciseSeconds = sequence.sumOf { it.duration }
 
-    DisposableEffect(running) {
-        view.keepScreenOn = running
+    fun beginExerciseCountdown() {
+        preparing = false
+        running = true
+        if (voiceEnabled) VoiceCoach.play(context, R.raw.voice_start, interrupt = true)
+    }
+
+    fun advanceFromRestNow() {
+        val targetIdx = index + 1
+        val nextEx = sequence.getOrNull(targetIdx) ?: return
+        index = targetIdx
+        resting = false
+        remainingMs = nextEx.duration * 1000L
+        preparing = false
+        running = true
+        if (voiceEnabled) VoiceCoach.play(context, R.raw.voice_start, interrupt = true)
+    }
+
+    DisposableEffect(running, preparing) {
+        view.keepScreenOn = running || preparing
         onDispose { view.keepScreenOn = false }
     }
     DisposableEffect(Unit) {
@@ -65,10 +83,35 @@ fun GuidedProgramScreen(
     }
 
     LaunchedEffect(visible) { if (!visible) running = false }
-    LaunchedEffect(running, visible, index, resting) {
-        if (!running || !visible || current == null || done) return@LaunchedEffect
+
+    // Preparation phase: let Alina finish showing & explaining before the countdown starts.
+    LaunchedEffect(started, preparing, index, visible, voiceEnabled) {
+        val ex = sequence.getOrNull(index) ?: return@LaunchedEffect
+        if (!started || !preparing || !visible || done) return@LaunchedEffect
+        if (voiceEnabled) {
+            VoiceCoach.play(
+                context,
+                VoiceCoach.exercisePrompt(ex.id),
+                interrupt = true,
+                onComplete = {
+                    if (preparing && !done) {
+                        beginExerciseCountdown()
+                    }
+                }
+            )
+        } else {
+            delay(3500L)
+            if (preparing && !done) {
+                preparing = false
+                running = true
+            }
+        }
+    }
+
+    LaunchedEffect(running, visible, index, resting, preparing) {
+        if (!running || preparing || !visible || current == null || done) return@LaunchedEffect
         var last = SystemClock.elapsedRealtime()
-        while (running && visible && !done) {
+        while (running && !preparing && visible && !done) {
             delay(100)
             val now = SystemClock.elapsedRealtime()
             remainingMs = (remainingMs - (now - last)).coerceAtLeast(0L)
@@ -84,7 +127,7 @@ fun GuidedProgramScreen(
                         fiveSecSpoken = true
                         VoiceCoach.play(context, R.raw.voice_almost_done, interrupt = false)
                     }
-                } else if (!nextAnnounced && next != null && sec <= 8) {
+                } else if (!nextAnnounced && next != null && sec <= 9) {
                     nextAnnounced = true
                     VoiceCoach.play(context, VoiceCoach.exercisePrompt(next.id), interrupt = false)
                 }
@@ -126,6 +169,7 @@ fun GuidedProgramScreen(
 
     androidx.activity.compose.BackHandler(enabled = started && !done) {
         running = false
+        preparing = false
         VoiceCoach.stop()
         exitConfirm = true
     }
@@ -142,6 +186,7 @@ fun GuidedProgramScreen(
                 BackHeader(program.title, onBack = {
                     if (started && !done) {
                         running = false
+                        preparing = false
                         VoiceCoach.stop()
                         exitConfirm = true
                     } else {
@@ -178,7 +223,7 @@ fun GuidedProgramScreen(
             !started -> {
                 Text(program.description, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    "${sequence.size} упражнений · по 15 секунд отдыха между ними. Упражнения и голосовые подсказки сменяются автоматически.",
+                    "${sequence.size} упражнений · сначала показ движения, затем отсчёт и пауза 15 секунд между шагами.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 SurfaceCard(Modifier.fillMaxWidth()) {
@@ -204,15 +249,17 @@ fun GuidedProgramScreen(
                     resting = false
                     remainingMs = first.duration * 1000L
                     started = true
-                    running = true
-                    if (voiceEnabled) {
-                        VoiceCoach.play(context, VoiceCoach.exercisePrompt(first.id), R.raw.voice_start, interrupt = true)
-                    }
+                    preparing = true
+                    running = false
                 }
             }
             current != null -> {
                 Text(
-                    if (resting) "Короткая пауза" else "Упражнение ${index + 1} из ${sequence.size}",
+                    when {
+                        preparing -> "Показ движения · шаг ${index + 1} из ${sequence.size}"
+                        resting -> "Пауза перед шагом ${index + 2} из ${sequence.size}"
+                        else -> "Упражнение ${index + 1} из ${sequence.size}"
+                    },
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge
                 )
@@ -221,44 +268,96 @@ fun GuidedProgramScreen(
                 val phaseLength = if (resting) 15 else current.duration
                 val fraction = ((completed + phaseLength - remainingMs / 1000f) / total).coerceIn(0f, 1f)
                 LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-                Text(if (resting) "Отдохни и смени положение" else current.title, style = MaterialTheme.typography.headlineMedium)
+
+                Text(
+                    when {
+                        preparing -> current.title
+                        resting -> "Следом: ${next?.title.orEmpty()}"
+                        else -> current.title
+                    },
+                    style = MaterialTheme.typography.headlineMedium
+                )
+
                 val seconds = (remainingMs + 999) / 1000
-                Text("%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60), style = MaterialTheme.typography.headlineLarge)
+                if (preparing) {
+                    Text(
+                        if (voiceEnabled) "Алина объясняет · отсчёт начнётся сразу после" else "Посмотри движение · отсчёт начнётся через пару секунд",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                } else {
+                    Text(
+                        "%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60),
+                        style = MaterialTheme.typography.headlineLarge
+                    )
+                }
+
                 if (!resting) {
                     AlinaExerciseDemo(current, active = running && visible)
-                } else {
-                    Text("Дыши спокойно. Не нужно торопиться. Следом: ${next?.title.orEmpty()}")
-                }
-                if (!resting) {
                     Text(current.instructions)
                     Text(current.warnings, color = MaterialTheme.colorScheme.error)
+                } else if (next != null) {
+                    Text("Дыши спокойно. Переход сработает автоматически или нажми «Готов».")
+                    AlinaExerciseDemo(next, active = false)
                 }
-                if (!running) {
-                    Text(
-                        "Тренировка на паузе. После выхода в фон продолжение только вручную.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else if (voiceEnabled) {
-                    Text(
-                        "Голосовые подсказки включены · экран не гаснет, телефон можно отложить",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                PrimaryButton(if (running) "Пауза тренировки" else "Продолжить тренировку", Modifier.fillMaxWidth()) {
-                    running = !running
-                    if (voiceEnabled) {
-                        VoiceCoach.play(context, if (running) R.raw.voice_resume else R.raw.voice_pause, interrupt = true)
+
+                when {
+                    preparing -> {
+                        PrimaryButton("Готов — начать отсчёт", Modifier.fillMaxWidth()) {
+                            beginExerciseCountdown()
+                        }
+                    }
+                    resting -> {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            PrimaryButton("Готов", Modifier.weight(1f)) {
+                                advanceFromRestNow()
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    running = !running
+                                    if (voiceEnabled) {
+                                        VoiceCoach.play(context, if (running) R.raw.voice_resume else R.raw.voice_pause, interrupt = true)
+                                    }
+                                },
+                                modifier = Modifier.height(52.dp),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                            ) {
+                                Text(if (running) "Пауза" else "Продолжить")
+                            }
+                        }
+                    }
+                    else -> {
+                        if (!running) {
+                            Text(
+                                "Тренировка на паузе. После выхода в фон продолжение только вручную.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else if (voiceEnabled) {
+                            Text(
+                                "Голосовые подсказки включены · экран не гаснет, телефон можно отложить",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        PrimaryButton(if (running) "Пауза тренировки" else "Продолжить тренировку", Modifier.fillMaxWidth()) {
+                            running = !running
+                            if (voiceEnabled) {
+                                VoiceCoach.play(context, if (running) R.raw.voice_resume else R.raw.voice_pause, interrupt = true)
+                            }
+                        }
                     }
                 }
+
                 OutlinedButton(
                     onClick = {
                         running = false
+                        preparing = false
                         VoiceCoach.stop()
                         exitConfirm = true
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Остановить тренировку") }
+
                 if (next != null && !resting) {
                     Text("Далее: ${next.title}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -4,8 +4,7 @@
         <text class="badge">Паузы: {{breaksToday}}</text>
     </div>
 
-    <text class="status">{{statusTitle}}</text>
-    <text class="timer">{{timeText}}</text>
+    <text class="glance">{{glanceText}}</text>
     <text class="hint">{{hintText}}</text>
 
     <div class="btn-primary" onclick="onPrimary">

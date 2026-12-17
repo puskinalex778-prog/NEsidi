@@ -62,6 +62,7 @@ fun HomeScreen(
     val total = goals.sumOf { it.targetValue }
     val fraction = progress(goals, completions)
     val activeReminders = reminders.count { it.enabled }
+    var showGoals by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = PaddingValues(20.dp),
@@ -70,25 +71,30 @@ fun HomeScreen(
         // Branded top bar
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppLogoMark(size = 42.dp)
+                AppLogoMark(size = 40.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Здоровая посадка", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Ритм перерывов и движения",
+                        "Хорошего дня${if (prefs.name.isNotBlank()) ", ${prefs.name}" else ""}!",
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "Здоровая посадка · перерывы и движение",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 IconButton(onClick = { onNavigate("reminders") }) {
-                    Box {
-                        Icon(
-                            if (activeReminders > 0 && !prefs.quietMode) Icons.Outlined.NotificationsActive
-                            else Icons.Outlined.NotificationsNone,
-                            contentDescription = "Напоминания",
-                            tint = if (activeReminders > 0 && !prefs.quietMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Icon(
+                        if (activeReminders > 0 && !prefs.quietMode) Icons.Outlined.NotificationsActive
+                        else Icons.Outlined.NotificationsNone,
+                        contentDescription = "Напоминания",
+                        tint = if (activeReminders > 0 && !prefs.quietMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 IconButton(onClick = { onNavigate("session") }) {
                     Icon(
@@ -100,20 +106,7 @@ fun HomeScreen(
             }
         }
 
-        // Greeting
-        item {
-            Text(
-                "Хорошего дня${if (prefs.name.isNotBlank()) ", ${prefs.name}" else ""}!",
-                style = MaterialTheme.typography.headlineLarge
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Короткие паузы помогают спине и глазам отдыхать от экрана.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        // Work Session Rhythm (primary daily driver)
+        // Primary action #1: Work Session Rhythm
         item {
             WorkSessionCard(
                 requestNotifications = requestNotifications,
@@ -124,7 +117,7 @@ fun HomeScreen(
             )
         }
 
-        // Hero Quick-Start Stretch
+        // Primary action #2: 5-Minute Stretch
         item {
             SurfaceCard(Modifier.fillMaxWidth()) {
                 Row(
@@ -132,40 +125,28 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Box(
-                            Modifier
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                "5 минут · у стола",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text("Быстрая разминка", style = MaterialTheme.typography.headlineMedium)
+                        Text("Размяться 5 минут", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Лёгкая последовательность для спины, плеч и кистей.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            "Короткий комплекс у рабочего стола для спины, плеч и кистей.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                     Image(
                         painterResource(R.drawable.hero_stretch),
-                        contentDescription = "Мягкое потягивание у стула",
+                        contentDescription = "Разминка у рабочего стола",
                         modifier = Modifier
-                            .width(96.dp)
-                            .height(136.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFF6F2EA)),
+                            .width(74.dp)
+                            .height(96.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White),
                         contentScale = ContentScale.Fit
                     )
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PrimaryButton("Начать комплекс", Modifier.weight(1f), onClick = onStart)
+                    PrimaryButton("Размяться 5 минут", Modifier.weight(1f), onClick = onStart)
                     OutlinedButton(
                         onClick = { onNavigate("programs") },
                         modifier = Modifier.height(52.dp),
@@ -177,37 +158,40 @@ fun HomeScreen(
             }
         }
 
-        // Consolidated Today's Progress + Daily Plan
+        // Secondary: Compact expandable Today's Plan (doesn't compete with top 2 actions)
         item {
-            SurfaceCard(Modifier.fillMaxWidth()) {
+            SurfaceCard(Modifier.fillMaxWidth(), contentPadding = 14.dp) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onNavigate("progress") }
-                        .padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { showGoals = !showGoals }
+                        .padding(vertical = 2.dp)
                 ) {
-                    ProgressRing(fraction, Modifier.size(72.dp)) {
-                        Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
+                    ProgressRing(fraction, Modifier.size(52.dp)) {
+                        Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("План на сегодня", style = MaterialTheme.typography.titleLarge)
+                        Text("Цели на сегодня", style = MaterialTheme.typography.titleMedium)
                         Text(
                             "$done из $total шагов выполнено",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
-                    TextButton(onClick = { onNavigate("goals") }) {
-                        Text("Настроить")
-                    }
+                    TextButton(onClick = { onNavigate("goals") }) { Text("Цели") }
+                    Icon(
+                        if (showGoals) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        contentDescription = if (showGoals) "Свернуть" else "Развернуть",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
-                if (goals.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                if (showGoals && goals.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                     goals.forEachIndexed { index, goal ->
                         val current = count(goal, completions)
                         val completed = current >= goal.targetValue
@@ -215,17 +199,17 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 8.dp)
+                                .padding(vertical = 6.dp)
                         ) {
                             Icon(
                                 if (completed) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                                 contentDescription = null,
                                 tint = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(goal.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(goal.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     "$current / ${goal.targetValue}",
                                     style = MaterialTheme.typography.bodyMedium,
@@ -233,14 +217,14 @@ fun HomeScreen(
                                 )
                             }
                             if (current > 0) {
-                                IconButton(onClick = { onUndoGoal(goal) }, modifier = Modifier.size(36.dp)) {
+                                IconButton(onClick = { onUndoGoal(goal) }, modifier = Modifier.size(34.dp)) {
                                     Icon(Icons.Outlined.RemoveCircleOutline, "Сбросить", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             IconButton(
                                 onClick = { onGoal(goal, current) },
                                 enabled = !completed,
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier.size(34.dp)
                             ) {
                                 Icon(
                                     Icons.Outlined.AddCircleOutline,
@@ -257,54 +241,39 @@ fun HomeScreen(
             }
         }
 
-        // Body zones quick access
-        item { SectionHeading("Разминка по зонам", "Все") { onNavigate("exercises") } }
+        // Secondary: Compact horizontal strip of body zones
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BodyZone("Шея", "neck_tilt", Modifier.weight(1f)) { onNavigate("category/Шея") }
-                    BodyZone("Плечи", "shoulder_roll", Modifier.weight(1f)) { onNavigate("category/Плечи") }
-                    BodyZone("Поясница", "pelvis_tilt", Modifier.weight(1f)) { onNavigate("category/Поясница") }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BodyZone("Спина", "back_extend", Modifier.weight(1f)) { onNavigate("category/Спина") }
-                    BodyZone("Кисти", "wrist_circle", Modifier.weight(1f)) { onNavigate("category/Кисти и руки") }
-                    BodyZone("Ноги", "ankle_circle", Modifier.weight(1f)) { onNavigate("category/Ноги") }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeading("По зонам тела", "Все") { onNavigate("exercises") }
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        "Шея" to "Шея",
+                        "Плечи" to "Плечи",
+                        "Поясница" to "Поясница",
+                        "Спина" to "Спина",
+                        "Кисти" to "Кисти и руки",
+                        "Ноги" to "Ноги"
+                    ).forEach { (label, category) ->
+                        Tag(label, selected = false) { onNavigate("category/$category") }
+                    }
                 }
             }
         }
 
-        // Knowledge & Wellness Tools Hub
-        item { SectionHeading("База знаний и практики") }
+        // Secondary: Knowledge & Wellness Tools (clean compact row)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeading("Атлас и практики")
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HubTile(
-                        title = "Школа спины",
-                        subtitle = "8 тем с Алиной",
-                        icon = Icons.Outlined.MenuBook,
-                        modifier = Modifier.weight(1f)
-                    ) { onNavigate("spine-school") }
-                    HubTile(
-                        title = "Наглядный гид",
-                        subtitle = "Рабочее место",
-                        icon = Icons.Outlined.Desk,
-                        modifier = Modifier.weight(1f)
-                    ) { onNavigate("guide") }
+                    HubTile("Школа спины", "8 тем", Icons.Outlined.MenuBook, Modifier.weight(1f)) { onNavigate("spine-school") }
+                    HubTile("Наглядный гид", "Стол и поза", Icons.Outlined.Desk, Modifier.weight(1f)) { onNavigate("guide") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HubTile(
-                        title = "Самомассаж",
-                        subtitle = "Мягкий отдых",
-                        icon = Icons.Outlined.Spa,
-                        modifier = Modifier.weight(1f)
-                    ) { onNavigate("massage") }
-                    HubTile(
-                        title = "Видеотека",
-                        subtitle = "Ролики NHS",
-                        icon = Icons.Outlined.SmartDisplay,
-                        modifier = Modifier.weight(1f)
-                    ) { onNavigate("videos") }
+                    HubTile("Самомассаж", "5 зон", Icons.Outlined.Spa, Modifier.weight(1f)) { onNavigate("massage") }
+                    HubTile("Видеотека", "NHS inform", Icons.Outlined.SmartDisplay, Modifier.weight(1f)) { onNavigate("videos") }
                 }
             }
         }

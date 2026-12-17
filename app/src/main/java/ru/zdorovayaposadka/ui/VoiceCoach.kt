@@ -5,6 +5,8 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
 import ru.zdorovayaposadka.R
 
 /**
@@ -14,23 +16,37 @@ import ru.zdorovayaposadka.R
 object VoiceCoach {
     private val lock = Any()
     private val queue = ArrayDeque<Int>()
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
     private var appContext: Context? = null
+    private var onQueueFinished: (() -> Unit)? = null
 
     private val speechAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
 
-    fun play(context: Context, vararg resIds: Int, interrupt: Boolean = true) {
+    fun play(
+        context: Context,
+        vararg resIds: Int,
+        interrupt: Boolean = true,
+        onComplete: (() -> Unit)? = null
+    ) {
         val valid = resIds.filter { it != 0 }
-        if (valid.isEmpty()) return
+        if (valid.isEmpty()) {
+            if (onComplete != null) mainHandler.post { onComplete() }
+            return
+        }
         synchronized(lock) {
             appContext = context.applicationContext
             if (interrupt) {
                 queue.clear()
+                onQueueFinished = null
                 releasePlayerLocked()
+            }
+            if (onComplete != null) {
+                onQueueFinished = onComplete
             }
             valid.forEach { queue.addLast(it) }
             if (player == null) {
@@ -42,6 +58,7 @@ object VoiceCoach {
     fun stop() {
         synchronized(lock) {
             queue.clear()
+            onQueueFinished = null
             releasePlayerLocked()
             abandonFocusLocked()
         }
@@ -51,7 +68,10 @@ object VoiceCoach {
         val ctx = appContext ?: return
         val nextId = queue.removeFirstOrNull()
         if (nextId == null) {
+            val callback = onQueueFinished
+            onQueueFinished = null
             abandonFocusLocked()
+            if (callback != null) mainHandler.post { callback() }
             return
         }
         requestFocusLocked(ctx)

@@ -38,36 +38,31 @@
     border-radius: 14px;
 }
 
-.status {
-    font-size: 26px;
-    color: #e6f5ec;
-    text-align: center;
-    width: 424px;
-}
-
-.timer {
-    font-size: 74px;
+.glance {
+    font-size: 46px;
     color: #6cdac0;
     font-weight: bold;
     text-align: center;
     width: 424px;
+    margin-top: 12px;
 }
 
 .hint {
-    font-size: 20px;
+    font-size: 22px;
     color: #8fb3a8;
     text-align: center;
     width: 424px;
+    margin-bottom: 8px;
 }
 
 .btn-primary {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 400px;
-    height: 68px;
+    width: 404px;
+    height: 70px;
     background-color: #0d9488;
-    border-radius: 34px;
+    border-radius: 35px;
 }
 
 .btn-primary-text {
@@ -81,7 +76,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    width: 400px;
+    width: 404px;
     height: 58px;
 }
 
@@ -89,7 +84,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 192px;
+    width: 194px;
     height: 56px;
     background-color: #182b27;
     border-radius: 28px;
@@ -104,7 +99,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 192px;
+    width: 194px;
     height: 56px;
     background-color: #13483f;
     border-radius: 28px;

@@ -70,6 +70,10 @@ import java.util.Locale
     val context = LocalContext.current
     val (state, remaining) = sessionSnapshot()
     var lastPhase by remember { mutableStateOf(state.phase) }
+    var testStatus by remember { mutableStateOf("") }
+    val notificationsOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
+    val muted = SessionController.isMuted(context)
+    val signalReady = notificationsOn && !muted
     LaunchedEffect(state.phase, voiceEnabled) {
         if (voiceEnabled && lastPhase != state.phase) {
             when {
@@ -82,32 +86,74 @@ import java.util.Locale
         lastPhase = state.phase
     }
     val title = when (state.phase) {
-        SessionState.WORK -> "Работаем. Не забываем о себе"
+        SessionState.WORK -> "Рабочий блок идёт"
         SessionState.DUE -> "Пора сделать перерыв"
         SessionState.REST -> "Сейчас — время движения"
         SessionState.READY -> "Как прошла пауза?"
-        else -> "Садишься за работу?"
+        else -> "Начать рабочий блок"
     }
     SurfaceCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Schedule, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(8.dp))
-            Text("Твой рабочий ритм", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+            Text("Рабочий ритм · ${state.workMinutes}/${state.breakMinutes} мин", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             if (compact) IconButton(onClick = onSettings) { Icon(Icons.Outlined.Tune, "Настройки ритма") }
         }
         Text(title, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         if (state.timed) {
             val seconds = (remaining + 999) / 1000
             Text("%02d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60), color = MaterialTheme.colorScheme.primary,
-                fontSize = if (compact) 36.sp else 48.sp, fontWeight = FontWeight.Bold)
+                fontSize = if (compact) 38.sp else 48.sp, fontWeight = FontWeight.Bold)
             Text(if (state.phase == SessionState.WORK) "до перерыва · затем ${state.breakMinutes} мин движения" else "до окончания паузы", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else Text(when (state.phase) {
             SessionState.DUE -> "Встань, пройдись и смени положение. Разминка — по самочувствию."
             SessionState.READY -> "Следующий рабочий отсчёт начнётся только по твоему нажатию."
-            else -> "Нажми кнопку — напомним подвигаться через ${state.workMinutes} минут."
+            else -> "Напомним сделать перерыв через ${state.workMinutes} минут."
         }, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Icon(
+                    if (signalReady) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
+                    contentDescription = null,
+                    tint = if (signalReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    when {
+                        !notificationsOn -> "Уведомления выкл."
+                        muted -> "Тихий режим"
+                        else -> "Уведомления вкл."
+                    },
+                    color = if (signalReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            TextButton(
+                onClick = {
+                    if (!notificationsOn) requestNotifications()
+                    testStatus = SessionController.sendTestSignal(context)
+                },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+            ) {
+                Text("Проверить сигнал")
+            }
+        }
+        if (testStatus.isNotBlank()) {
+            Text(
+                testStatus,
+                color = if (signalReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        Spacer(Modifier.height(8.dp))
         val action = when (state.phase) {
             SessionState.WORK, SessionState.DUE -> SessionState.TAKE_BREAK
             SessionState.REST, SessionState.READY -> SessionState.RESUME
@@ -116,7 +162,7 @@ import java.util.Locale
         PrimaryButton(when (state.phase) {
             SessionState.WORK, SessionState.DUE -> "Начать перерыв"
             SessionState.REST, SessionState.READY -> "Я снова работаю"
-            else -> "Я сажусь работать"
+            else -> "Начать рабочий блок"
         }, Modifier.fillMaxWidth()) {
             requestNotifications()
             SessionController.act(context, action)
@@ -131,9 +177,6 @@ import java.util.Locale
                 else TextButton(onClick = { SessionController.act(context, SessionState.STOP) }) { Text("Завершить") }
             }
             if (state.phase == SessionState.DUE) TextButton(onClick = { SessionController.act(context, SessionState.STOP) }) { Text("Закончить рабочую сессию") }
-        }
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-            Text("Уведомления выключены: разреши их в настройках рабочего ритма.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
         if (!compact) Text("Сессия запускается вручную. После перерыва автоматического старта нет.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

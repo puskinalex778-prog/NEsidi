@@ -3,6 +3,9 @@
         <div class="btn-back" onclick="onBack">
             <text class="btn-back-text">‹ Назад</text>
         </div>
+        <div class="btn-mode" onclick="onStartComplex">
+            <text class="btn-mode-text">{{modeLabel}}</text>
+        </div>
         <text class="counter">{{stepText}}</text>
     </div>
 

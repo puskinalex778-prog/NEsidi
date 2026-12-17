@@ -6,10 +6,10 @@
     width: 480px;
     height: 408px;
     background-color: #091412;
-    padding-top: 22px;
+    padding-top: 20px;
     padding-bottom: 24px;
-    padding-left: 26px;
-    padding-right: 26px;
+    padding-left: 24px;
+    padding-right: 24px;
 }
 
 .top-row {
@@ -17,7 +17,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    width: 428px;
+    width: 432px;
     height: 46px;
 }
 
@@ -25,20 +25,38 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 130px;
+    width: 118px;
     height: 44px;
     background-color: #182b27;
     border-radius: 22px;
 }
 
 .btn-back-text {
-    font-size: 22px;
+    font-size: 20px;
     color: #cde0da;
 }
 
+.btn-mode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 204px;
+    height: 44px;
+    background-color: #13483f;
+    border-radius: 22px;
+}
+
+.btn-mode-text {
+    font-size: 20px;
+    color: #86dab5;
+    font-weight: bold;
+}
+
 .counter {
-    font-size: 22px;
+    font-size: 20px;
     color: #14b8a6;
+    width: 76px;
+    text-align: right;
 }
 
 .title {
@@ -46,22 +64,22 @@
     color: #e6f5ec;
     font-weight: bold;
     text-align: center;
-    width: 428px;
+    width: 432px;
 }
 
 .desc {
     font-size: 22px;
     color: #8fb3a8;
     text-align: center;
-    width: 428px;
+    width: 432px;
 }
 
 .timer {
-    font-size: 70px;
+    font-size: 64px;
     color: #6cdac0;
     font-weight: bold;
     text-align: center;
-    width: 428px;
+    width: 432px;
 }
 
 .controls {
@@ -69,7 +87,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    width: 428px;
+    width: 432px;
     height: 68px;
 }
 
@@ -92,7 +110,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 248px;
+    width: 252px;
     height: 64px;
     background-color: #0d9488;
     border-radius: 32px;

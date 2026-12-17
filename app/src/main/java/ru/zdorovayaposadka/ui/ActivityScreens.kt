@@ -93,12 +93,22 @@ private fun Countdown(
     val duration = exercise.duration
     var remaining by remember(duration) { mutableIntStateOf(duration) }
     var running by remember(duration) { mutableStateOf(false) }
+    var preparing by remember(duration) { mutableStateOf(false) }
     var deadline by remember(duration) { mutableLongStateOf(0L) }
     var halfwaySpoken by remember(duration) { mutableStateOf(false) }
     var fiveSecSpoken by remember(duration) { mutableStateOf(false) }
 
-    DisposableEffect(running) {
-        view.keepScreenOn = running
+    fun startCountdownNow(withStartVoice: Boolean) {
+        preparing = false
+        deadline = SystemClock.elapsedRealtime() + remaining * 1000L
+        running = true
+        if (voiceEnabled && withStartVoice) {
+            VoiceCoach.play(context, R.raw.voice_start, interrupt = true)
+        }
+    }
+
+    DisposableEffect(running, preparing) {
+        view.keepScreenOn = running || preparing
         onDispose { view.keepScreenOn = false }
     }
     DisposableEffect(Unit) {
@@ -134,37 +144,55 @@ private fun Countdown(
                 Text("%02d:%02d".format(value / 60, value % 60), style = MaterialTheme.typography.headlineLarge)
             }
         }
+        if (preparing) {
+            Spacer(Modifier.height(10.dp))
+            Text("Алина объясняет движение…", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+        }
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (running) {
-                OutlinedButton(onClick = {
-                    remaining = ((deadline - SystemClock.elapsedRealtime() + 999) / 1000).toInt().coerceAtLeast(0)
-                    running = false
-                    if (voiceEnabled) VoiceCoach.play(context, R.raw.voice_pause, interrupt = true)
-                }) { Text("Пауза") }
-            } else {
-                Button(
-                    onClick = {
-                        val isFreshStart = remaining == duration
-                        if (isFreshStart) {
-                            halfwaySpoken = false
-                            fiveSecSpoken = false
-                        }
-                        deadline = SystemClock.elapsedRealtime() + remaining * 1000L
-                        running = true
-                        if (voiceEnabled) {
+            when {
+                preparing -> {
+                    Button(onClick = { startCountdownNow(withStartVoice = true) }) { Text("Готов") }
+                }
+                running -> {
+                    OutlinedButton(onClick = {
+                        remaining = ((deadline - SystemClock.elapsedRealtime() + 999) / 1000).toInt().coerceAtLeast(0)
+                        running = false
+                        if (voiceEnabled) VoiceCoach.play(context, R.raw.voice_pause, interrupt = true)
+                    }) { Text("Пауза") }
+                }
+                else -> {
+                    Button(
+                        onClick = {
+                            val isFreshStart = remaining == duration
                             if (isFreshStart) {
-                                VoiceCoach.play(context, VoiceCoach.exercisePrompt(exercise.id), R.raw.voice_start, interrupt = true)
+                                halfwaySpoken = false
+                                fiveSecSpoken = false
+                                if (voiceEnabled) {
+                                    preparing = true
+                                    VoiceCoach.play(
+                                        context,
+                                        VoiceCoach.exercisePrompt(exercise.id),
+                                        interrupt = true,
+                                        onComplete = {
+                                            if (preparing) startCountdownNow(withStartVoice = true)
+                                        }
+                                    )
+                                } else {
+                                    startCountdownNow(withStartVoice = false)
+                                }
                             } else {
-                                VoiceCoach.play(context, R.raw.voice_resume, interrupt = true)
+                                startCountdownNow(withStartVoice = false)
+                                if (voiceEnabled) VoiceCoach.play(context, R.raw.voice_resume, interrupt = true)
                             }
-                        }
-                    },
-                    enabled = remaining > 0
-                ) { Text(if (remaining == duration) "Старт" else "Продолжить") }
+                        },
+                        enabled = remaining > 0
+                    ) { Text(if (remaining == duration) "Старт" else "Продолжить") }
+                }
             }
             OutlinedButton(onClick = {
                 running = false
+                preparing = false
                 remaining = duration
                 halfwaySpoken = false
                 fiveSecSpoken = false

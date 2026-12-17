@@ -100,9 +100,34 @@ object SessionController {
         else builder.addAction(0, "Я снова работаю", actionIntent(context, SessionState.RESUME))
         manager.notify(NOTIFICATION, builder.build())
     }
+    fun isMuted(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("muted", false)
     fun setMuted(context: Context, muted: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", muted).apply()
         if (muted) NotificationManagerCompat.from(context).cancel(NOTIFICATION)
+    }
+    fun sendTestSignal(context: Context): String {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return "Нет разрешения на уведомления — разреши их в системе."
+        }
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            return "Уведомления отключены в настройках Android."
+        }
+        if (isMuted(context)) {
+            return "Включён тихий режим — сигнал скрыт. Отключи его в Напоминаниях."
+        }
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Перерывы во время работы", NotificationManager.IMPORTANCE_DEFAULT))
+        val msg = "Сигнал работает! Так придёт напоминание о перерыве (с заблокированным экраном Android может немного задерживать его)."
+        val builder = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Проверка сигнала · Не сиди")
+            .setContentText(msg)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+            .setContentIntent(openIntent(context))
+            .setAutoCancel(true)
+        manager.notify(NOTIFICATION + 1, builder.build())
+        return "Тестовый сигнал отправлен — проверь шторку уведомлений."
     }
 }
 
