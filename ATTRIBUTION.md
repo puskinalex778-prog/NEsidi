@@ -18,7 +18,7 @@
 
 - `anatomy_front.png` — «Muscles; anterior view; unlabeled.png», на основе OpenStax Anatomy and Physiology. Источник: https://commons.wikimedia.org/wiki/File:Muscles;_anterior_view;_unlabeled.png . Лицензия CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Это существующая адаптация OpenStax с удалёнными подписями. Версия 1.1 не меняет этот файл.
 - `anatomy_back.png` — «Muscles; posterior view; unlabeled.png», на основе OpenStax Anatomy and Physiology. Источник: https://commons.wikimedia.org/wiki/File:Muscles;_posterior_view;_unlabeled.png . Лицензия CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Это существующая адаптация с удалёнными подписями; в версии 1.1 файл не менялся.
-- `anatomy_back_deep.png` — «1117 Muscles of the Back.png», OpenStax College. Источник: https://commons.wikimedia.org/wiki/File:1117_Muscles_of_the_Back.png . Лицензия CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ . Без изменений.
+- `anatomy_back_deep.webp` — «1117 Muscles of the Back.png», OpenStax College. Источник: https://commons.wikimedia.org/wiki/File:1117_Muscles_of_the_Back.png . Лицензия CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ . Конвертировано в WebP.
 
 Копирование и адаптация этих материалов допускаются с соблюдением их лицензий. Никакой поддержки приложения авторами исходных материалов не подразумевается.
 
