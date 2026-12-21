@@ -268,8 +268,8 @@ fun HomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading("Атлас и практики")
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HubTile("Школа спины", "8 тем", Icons.Outlined.MenuBook, Modifier.weight(1f)) { onNavigate("spine-school") }
-                    HubTile("Наглядный гид", "Стол и поза", Icons.Outlined.Desk, Modifier.weight(1f)) { onNavigate("guide") }
+                    HubTile("Школа спины", "11 тем и мифы", Icons.Outlined.MenuBook, Modifier.weight(1f)) { onNavigate("spine-school") }
+                    HubTile("Наглядный гид", "Чек-лист и словарь", Icons.Outlined.Desk, Modifier.weight(1f)) { onNavigate("guide") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HubTile("Самомассаж", "5 зон", Icons.Outlined.Spa, Modifier.weight(1f)) { onNavigate("massage") }
