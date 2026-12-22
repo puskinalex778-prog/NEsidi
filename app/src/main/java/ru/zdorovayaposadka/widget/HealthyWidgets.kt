@@ -41,7 +41,7 @@ class ProgressWidget : GlanceAppWidget() {
         val d = load(context)
         provideContent {
             Column(GlanceModifier.fillMaxSize().background(Color(0xFF075B46)).padding(14.dp).clickable(actionStartActivity(Intent(context, MainActivity::class.java))), verticalAlignment = Alignment.CenterVertically) {
-                Text("Здоровая посадка", style = pale)
+                Text("Живая спина", style = pale)
                 Spacer(GlanceModifier.height(8.dp))
                 Text("${d.percent}%", style = white)
                 Text("${d.completed} / ${d.total} шагов", style = pale)

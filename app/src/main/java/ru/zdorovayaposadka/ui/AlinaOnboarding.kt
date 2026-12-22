@@ -127,7 +127,7 @@ fun AlinaOnboardingScreen(
                 AppLogoMark(size = 34.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Здоровая посадка", style = MaterialTheme.typography.titleMedium)
+                    Text("Живая спина", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "Шаг ${pagerState.currentPage + 1} из ${welcomeSteps.size}",
                         style = MaterialTheme.typography.bodyMedium,

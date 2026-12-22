@@ -30,7 +30,7 @@ object SessionWidgetRenderer {
         if (!compact) v.setViewVisibility(R.id.widget_clock, if (clock) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.widget_title, when (phase) {
             SessionState.WORK -> "До перерыва"; SessionState.DUE -> "Пора подвигаться"
-            SessionState.REST -> "Время для себя"; SessionState.READY -> "Продолжим работу?"; else -> "Здоровая посадка"
+            SessionState.REST -> "Время для себя"; SessionState.READY -> "Продолжим работу?"; else -> "Живая спина"
         })
         v.setViewVisibility(R.id.widget_countdown, if (timed) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_hint, if (timed && compact) View.GONE else View.VISIBLE)

@@ -98,9 +98,9 @@ fun HealthyTheme(darkMode: Boolean = isSystemInDarkTheme(), content: @Composable
 @Composable
 fun AppLogoMark(size: Dp = 42.dp, modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(R.drawable.ic_launcher),
-        contentDescription = "Здоровая посадка",
-        modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.28f)),
+        painter = painterResource(R.drawable.app_icon_art),
+        contentDescription = "Живая спина",
+        modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.26f)),
         contentScale = ContentScale.Crop
     )
 }

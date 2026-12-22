@@ -191,8 +191,8 @@ import java.util.Locale
     val manager = context.getSystemService(AppWidgetManager::class.java)
     fun pin(type: Class<*>) {
         message = if (manager.isRequestPinAppWidgetSupported) {
-            if (manager.requestPinAppWidget(ComponentName(context, type), null, null)) "Подтверди добавление виджета в окне рабочего стола." else "Добавь виджет через меню рабочего стола: Виджеты → Здоровая посадка."
-        } else "Зажми пустое место на рабочем столе → Виджеты → Здоровая посадка."
+            if (manager.requestPinAppWidget(ComponentName(context, type), null, null)) "Подтверди добавление виджета в окне рабочего стола." else "Добавь виджет через меню рабочего стола: Виджеты → Живая спина."
+        } else "Зажми пустое место на рабочем столе → Виджеты → Живая спина."
     }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { BackHeader("Рабочий ритм", onBack); Text("Меньше неподвижности. Больше заботы о себе.", color = MaterialTheme.colorScheme.onSurfaceVariant) }

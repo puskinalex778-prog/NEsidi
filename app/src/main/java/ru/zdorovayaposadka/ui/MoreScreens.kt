@@ -525,7 +525,7 @@ fun LegalScreen(onBack: () -> Unit) {
                 AppLogoMark(size = 48.dp)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Здоровая посадка", style = MaterialTheme.typography.titleLarge)
+                    Text("Живая спина", style = MaterialTheme.typography.titleLarge)
                     Text("Версия 1.4.0 · помощник для перерывов и движения", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
