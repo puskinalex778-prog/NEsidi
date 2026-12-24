@@ -125,7 +125,6 @@ fun AtlasScreen(
     var deepLayer by rememberSaveable { mutableStateOf(false) }
     var regionId by rememberSaveable { mutableStateOf(initialRegionId ?: "scapula") }
     var thoracicBack by rememberSaveable { mutableStateOf(true) }
-    var showSources by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(initialRegionId) {
         if (initialRegionId != null && atlasBodyRegions.any { it.id == initialRegionId }) {
@@ -253,22 +252,6 @@ fun AtlasScreen(
                 credit = "Условный ориентир расположения грудного отдела (не для диагностики).",
                 imageHeight = 330
             )
-        }
-
-        // OpenStax reference diagrams
-        item {
-            SurfaceCard(Modifier.fillMaxWidth()) {
-                Text("Справочные схемы OpenStax", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(4.dp))
-                Text("Оригинальные анатомические иллюстрации по открытым лицензиям CC BY.", color = secondary)
-                TextButton(onClick = { showSources = !showSources }) {
-                    Text(if (showSources) "Скрыть справочные схемы" else "Показать справочные схемы")
-                }
-            }
-        }
-        if (showSources) {
-            item { AnatomyImageCard("OpenStax · мышцы спереди", R.drawable.anatomy_front, "Схема OpenStax: мышцы спереди", "OpenStax · Wikimedia Commons · CC BY 4.0") }
-            item { AnatomyImageCard("OpenStax · мышцы сзади", R.drawable.anatomy_back, "Схема OpenStax: мышцы сзади", "OpenStax · Wikimedia Commons · CC BY 4.0") }
         }
 
         item {
